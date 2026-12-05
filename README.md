@@ -18,7 +18,10 @@ Mifoが作った料理を、食材・作り方（文字）・手順ごとの写�
 
 ![画面](docs/screens/screens.png)
 
+## iPhoneに入れる
+GitHub Pages で公開した URL を iPhone の Safari で開き、共有ボタン →「ホーム画面に追加」。
+
 ## 予定
-1. ホーム画面に追加できるPWA化（manifest・アイコン）
-2. Supabase に保存（写真・動画はストレージ）し、公開ページを誰でも見られるURLにする
+1. ~~ホーム画面に追加できるPWA化（manifest・アイコン）~~ 済
+2. Supabase に保存（写真はストレージ、動画は Google Drive のリンク）し、公開ページを誰でも見られるURLにする
 3. 公開ページからの感想を Supabase に保存する
