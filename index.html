@@ -67,6 +67,13 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1
 .ingr{cursor:pointer}.ingr:active{background:var(--soft)}.th{display:inline-block;width:30px;height:30px;border-radius:8px;overflow:hidden;vertical-align:middle;margin-right:8px}.th>*{width:100%;height:100%;object-fit:cover;display:block}
 .pop{position:absolute;inset:0;background:#0008;display:grid;place-items:center;padding:24px;z-index:5}.pop .bx{background:var(--card);border-radius:22px;overflow:hidden;width:100%;max-width:340px}.pop .bx>img,.pop .bx>svg{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.pop .in{padding:14px 16px}
 .phone{position:relative}.pop[hidden]{display:none}
+.crop{position:absolute;inset:0;z-index:7;background:#111;color:#fff;display:flex;flex-direction:column}.crop[hidden]{display:none}
+.crop .ct{padding:14px 16px 6px;font-weight:900;text-align:center}.crop .st{flex:1;display:grid;place-items:center;min-height:0;padding:8px 16px;overflow:hidden;position:relative}.crop .tl2 label{white-space:nowrap}
+.crop .fr{position:relative;overflow:hidden;touch-action:none;outline:2px solid #fff;box-shadow:0 0 0 9999px #000a;cursor:grab;background:#000}
+.crop .fr img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop .fr:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff4,#fff4) 33.3% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 66.6% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 0 33.3%/100% 1px no-repeat,linear-gradient(#fff4,#fff4) 0 66.6%/100% 1px no-repeat}
+.crop .tl2{padding:8px 16px 14px;display:grid;gap:10px}.crop .rs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.crop .rs button{background:#fff2;color:#fff;border:0;border-radius:14px;padding:7px 12px;min-height:36px}.crop .rs button.on{background:var(--red)}
+.crop input[type=range]{width:100%;accent-color:var(--red)}.crop .bt{display:flex;gap:8px}.crop .bt .btn{flex:1}
 .tip{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff7e0,#2e2614);border:1px solid #f2b63266;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:15px}.tip b{color:light-dark(#9a6a00,#f2b632);font-size:13px}.ti{width:32px;height:32px;flex:none}
 .tl{display:flex;align-items:center;gap:6px}.tl .ti{width:22px;height:22px}
 .st{display:flex;gap:8px;align-items:flex-start}.tipb{flex:none;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;min-height:44px;color:light-dark(#9a6a00,#f2b632);font-size:10px;font-weight:700}.tipb .ti{width:36px;height:36px;animation:pulse 2.4s ease-in-out 2}
@@ -88,7 +95,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1
 <div class="side"><h1>Mifo cooking</h1><p>Mifoの料理を、材料・作り方・写真・動画・ワンポイントでまるごと記録して公開しています。</p><p>だれでも見られて、感想を送れます。ログインすると、自分のレシピも投稿できます。</p><p>iPhoneでは、Safariの共有ボタンから「ホーム画面に追加」するとアプリとして使えます。</p></div>
 <div class="phone">
 <header><button class="back" id="back" hidden aria-label="戻る">‹</button><h2 id="ttl">レシピ</h2><button id="who" class="whob" aria-label="ログイン中の人を切り替え（試作用）"></button></header>
-<div class="main" id="main"></div><div class="pop" id="pop" hidden></div>
+<div class="main" id="main"></div><div class="pop" id="pop" hidden></div><div class="crop" id="crop" hidden></div>
 <nav id="nav"></nav>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -106,7 +113,7 @@ const scenes={board:(c)=>`<rect width="160" height="120" fill="#d9b48a"/><rect x
  plate:(c)=>`<rect width="160" height="120" fill="#efe6dc"/><ellipse cx="80" cy="66" rx="58" ry="38" fill="#0001"/><ellipse cx="80" cy="62" rx="56" ry="36" fill="#fff"/><ellipse cx="80" cy="60" rx="34" ry="20" fill="${c}"/><ellipse cx="70" cy="54" rx="10" ry="5" fill="#fff6"/><circle cx="92" cy="56" r="4" fill="#5c8a3a"/>`};
 const ph=(k,c)=>`<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[k](c)}</svg>`;
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 60% 55%)`};
-const APPV='12/5-6（写真を切らずに全体表示）';
+const APPV='12/5-7（写真の拡大・トリミング）';
 const safeUrl=u=>/^(https:|blob:)/.test(String(u))?String(u):'';
 const cvSplit=u=>{const m=String(u||'').match(/^(.*)#p=(\d{1,3}),(\d{1,3})$/);return m?[m[1],+m[2],+m[3]]:[String(u||''),50,50]};
 const cvPos=(x,y)=>`object-position:${Math.min(100,x)}% ${Math.min(100,y)}%`;
@@ -185,13 +192,13 @@ function authBox(msg){return`<div class="card" style="cursor:default;padding:16p
  <button class="btn ghost sm" id="swAuth" style="width:100%;margin-top:8px">${authMode==='login'?'はじめての方は「新しく登録」':'登録済みの方は「ログイン」'}</button></div>`}
 
 /* ===== 投稿フォーム ===== */
-const blank=()=>({id:null,name:'',memo:'',time:'',alg:'',drink:'',cover:'',cx:50,cy:50,ing:[['','','','']],steps:[['',[],'']],pub:true});
+const blank=()=>({id:null,name:'',memo:'',time:'',alg:'',drink:'',cover:'',coverOrig:'',ing:[['','','','']],steps:[['',[],'']],pub:true});
 const modeNote=off=>form.pub?(off?'保存すると「Mifoのレシピ」にすぐ公開されます。':'Mifoが確認したあと「みんなのレシピ」に公開されます。直したときも、もう一度確認されます。'):'自分の「わたしの」にだけ残ります。あとから公開用に切り替えられます。';
 let form=blank(),saving=false;
 function edit(){const off=form.id?form.official:isAdmin(),adminOther=isAdmin()&&form.id&&!form.official;return`<div class="mut">投稿者：<b>${esc(off?'Mifo':form.id&&isAdmin()?form.author||'':prof?prof.display_name:'')}</b></div>
  ${adminOther?'':`<div class="seg" style="margin:10px 0 2px"><button data-mode="rec" class="${form.pub?'':'on'}">📒 記録用</button><button data-mode="pub" class="${form.pub?'on':''}">🌏 公開用</button></div><div class="mut" id="modeNote">${modeNote(off)}</div>`}<label for="fn">料理名</label><input id="fn" maxlength="100" value="${esc(form.name)}" placeholder="例：豚の生姜焼き">
  <label for="fm">作り手のひとこと</label><textarea id="fm" rows="2" placeholder="例：寒い日に作りたくなる一品。しょうがは多めがおすすめ！">${esc(form.memo)}</textarea>
- <h4>完成写真</h4>${form.cover?`<div class="cvup has"><img src="${esc(safeUrl(form.cover))}" alt="完成写真"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><label class="up">📷 写真を変える<input type="file" accept="image/*" data-cvup="1"></label><button class="up" id="delCv">外す</button></div>`:'<label class="cvup"><span>📷 タップして完成写真をえらぶ</span><input type="file" accept="image/*" data-cvup="1"></label>'}<div class="mut" style="margin-top:4px">写真は切らずに、全体がそのまま表紙になります。</div>
+ <h4>完成写真</h4>${form.cover?`<div class="cvup has"><img src="${esc(safeUrl(form.cover))}" alt="完成写真"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="up" id="cvCrop">✂️ 拡大・トリミング</button><label class="up">📷 写真を変える<input type="file" accept="image/*" data-cvup="1"></label><button class="up" id="delCv">外す</button></div>`:'<label class="cvup"><span>📷 タップして完成写真をえらぶ</span><input type="file" accept="image/*" data-cvup="1"></label>'}<div class="mut" style="margin-top:4px">「✂️ 拡大・トリミング」で、指で広げて拡大したり、切り抜く範囲を決めたりできます。何もしなければ写真全体がそのまま表紙になります。</div>
  <label for="ft">調理時間（分）</label><input id="ft" type="number" inputmode="numeric" value="${esc(form.time)}">
  <label for="fa">アレルギー（特定原材料など）</label><input id="fa" value="${esc(form.alg)}" placeholder="例：小麦・卵・乳">
  <label for="fd">合うお酒</label><input id="fd" value="${esc(form.drink||'')}" placeholder="例：ビール、辛口の日本酒、赤ワイン">
@@ -216,6 +223,43 @@ function render(keep){stopSpeak();$('#who').innerHTML=user?`<small>ログイン�
  else{t='Mifoのレシピ';h=`<p class="mut" style="margin-top:0">Mifoが作った料理のレシピ集。誰でも見られて、感想を送れます。</p>`+cards(S.recipes.filter(x=>x.official&&x.pub),true,'公開中のレシピはまだありません。')}
  $('#ttl').textContent=t;const y=m.scrollTop;m.innerHTML=h;m.scrollTop=keep?y:0;nav()}
 function liveCost(){const e=$('#live');if(e)e.textContent=yen(cost(form))}
+
+/* 完成写真の拡大・トリミング */
+const CR={el:null,img:null,ratio:0,fw:0,fh:0,s:1,min:1,x:0,y:0,pts:new Map(),last:null};
+function openCrop(){const src=form.coverOrig||form.cover;if(!src)return;const el=$('#crop');CR.el=el;
+ el.innerHTML=`<div class="ct">完成写真の拡大・トリミング</div><div class="st" id="crSt"><div class="fr" id="crFr"><img id="crImg" alt=""></div></div>
+ <div class="tl2"><div class="mut" style="color:#ccc;text-align:center;font-size:13px">指で動かす・2本指で広げると拡大</div>
+ <div class="rs">${[['0','元の形'],['1.3333','横 4:3'],['1','正方形'],['0.75','縦 3:4']].map(([v,l])=>`<button data-cr="${v}" class="${+v===CR.ratio?'on':''}">${l}</button>`).join('')}</div>
+ <label style="display:flex;align-items:center;gap:8px;font-size:14px">縮小<input type="range" id="crZ" min="1" max="4" step="0.01" value="1" aria-label="拡大">拡大</label>
+ <div class="bt"><button class="btn ghost" id="crNo">やめる</button><button class="btn ghost" id="crAll">全体を使う</button><button class="btn" id="crOk">決定</button></div></div>`;
+ el.hidden=false;const im=$('#crImg');CR.img=im;im.crossOrigin=src.startsWith('blob:')?null:'anonymous';
+ im.onload=()=>{CR.ratio=CR.ratio||0;crLayout()};im.onerror=()=>{toast('写真を読み込めませんでした');el.hidden=true};im.src=src}
+function crLayout(keep){const im=CR.img,nw=im.naturalWidth,nh=im.naturalHeight;if(!nw)return;const st=$('#crSt'),W=st.clientWidth-32,H=st.clientHeight-16,r=CR.ratio||nw/nh;
+ let fw=W,fh=W/r;if(fh>H){fh=H;fw=H*r}CR.fw=fw;CR.fh=fh;const fr=$('#crFr');fr.style.width=fw+'px';fr.style.height=fh+'px';
+ CR.min=Math.max(fw/nw,fh/nh);if(!keep){CR.s=CR.min;CR.x=(fw-nw*CR.s)/2;CR.y=(fh-nh*CR.s)/2}crApply();
+ document.querySelectorAll('[data-cr]').forEach(b=>b.classList.toggle('on',+b.dataset.cr===CR.ratio))}
+function crApply(){const im=CR.img,nw=im.naturalWidth*CR.s,nh=im.naturalHeight*CR.s;
+ CR.s=Math.max(CR.min,Math.min(CR.min*4,CR.s));const w=im.naturalWidth*CR.s,h=im.naturalHeight*CR.s;
+ CR.x=Math.min(0,Math.max(CR.fw-w,CR.x));CR.y=Math.min(0,Math.max(CR.fh-h,CR.y));
+ im.style.transform=`translate(${CR.x}px,${CR.y}px) scale(${CR.s})`;const z=$('#crZ');if(z)z.value=CR.s/CR.min}
+function crZoom(ns,cx,cy){const k=Math.max(CR.min,Math.min(CR.min*4,ns))/CR.s;CR.x=cx-(cx-CR.x)*k;CR.y=cy-(cy-CR.y)*k;CR.s*=k;crApply()}
+function crLocal(e){const r=$('#crFr').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#crFr'))return;e.preventDefault();$('#crFr').setPointerCapture(e.pointerId);CR.pts.set(e.pointerId,crLocal(e));CR.last=null});
+document.addEventListener('pointermove',e=>{if(!CR.pts.has(e.pointerId))return;const prev=CR.pts.get(e.pointerId),cur=crLocal(e);
+ if(CR.pts.size===1){CR.x+=cur[0]-prev[0];CR.y+=cur[1]-prev[1];CR.pts.set(e.pointerId,cur);crApply();return}
+ CR.pts.set(e.pointerId,cur);const[a,b]=[...CR.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+ if(CR.last){CR.x+=mx-CR.last.mx;CR.y+=my-CR.last.my;crZoom(CR.s*d/CR.last.d,mx,my)}CR.last={d,mx,my}});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>{CR.pts.delete(e.pointerId);CR.last=null}));
+document.addEventListener('wheel',e=>{if(!e.target.closest('#crFr'))return;e.preventDefault();const[cx,cy]=crLocal(e);crZoom(CR.s*(e.deltaY<0?1.1:1/1.1),cx,cy)},{passive:false});
+document.addEventListener('input',e=>{if(e.target.id==='crZ')crZoom(CR.min*+e.target.value,CR.fw/2,CR.fh/2)});
+document.addEventListener('click',e=>{const t=e.target.closest('#crop button');if(!t)return;
+ if(t.dataset.cr!=null){CR.ratio=+t.dataset.cr;crLayout();return}
+ if(t.id==='crNo'){CR.el.hidden=true;return}
+ if(t.id==='crAll'){form.cover=form.coverOrig||form.cover;CR.el.hidden=true;render(1);return}
+ if(t.id==='crOk'){const im=CR.img,sx=-CR.x/CR.s,sy=-CR.y/CR.s,sw=CR.fw/CR.s,sh=CR.fh/CR.s,k=Math.min(1,1600/Math.max(sw,sh)),c=document.createElement('canvas');
+  c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+  try{c.toBlob(b=>{if(!b){toast('切り抜けませんでした');return}if(!form.coverOrig)form.coverOrig=form.cover;const u=URL.createObjectURL(b);files.set(u,new File([b],'cover.jpg',{type:'image/jpeg'}));form.cover=u;CR.el.hidden=true;render(1);toast('切り抜きました')},'image/jpeg',0.9)}
+  catch(err){toast('この写真はアプリ内で切り抜けません。もう一度「写真を変える」から選んでください')}}});
 
 /* 写真を小さくしてからアップロード */
 function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',0.82)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
@@ -266,8 +310,9 @@ document.addEventListener('click',async e=>{if(e.target.id==='pop'||e.target.clo
  else if(d.del){if(!confirm('このレシピを削除します。よろしいですか？'))return;const{error}=await sb.from('recipes').delete().eq('id',+d.del);if(error){toast('削除できませんでした');return}toast('削除しました');view={tab:view.tab};await loadAll()}
  else if(d.kind){g.kind=d.kind;document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('on',b.dataset.kind===g.kind))}
  else if(d.star){g.star=+d.star;document.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('on',+b.dataset.star<=g.star))}
- else if(t.id==='delCv'){form.cover='';render(1)}
- else if(d.edit){const r=R(d.edit);form={id:r.id,owner:r.owner,official:r.official,status:r.status,author:r.author,name:r.name,memo:r.memo,time:r.time,alg:r.alg,drink:r.drink,...(([c,x,y])=>({cover:c,cx:x,cy:y}))(cvSplit(r.cover)),pub:r.official?r.pub:r.status!=='draft',ing:r.ing.map(i=>i.slice()),steps:r.steps.map(s=>[s[0],s[1].map(m=>m.slice()),s[2]||''])};if(!form.ing.length)form.ing.push(['','','','']);view={tab:'add'};render()}
+ else if(t.id==='delCv'){form.cover='';form.coverOrig='';render(1)}
+ else if(t.id==='cvCrop')openCrop();
+ else if(d.edit){const r=R(d.edit);form={id:r.id,owner:r.owner,official:r.official,status:r.status,author:r.author,name:r.name,memo:r.memo,time:r.time,alg:r.alg,drink:r.drink,cover:cvSplit(r.cover)[0],coverOrig:'',pub:r.official?r.pub:r.status!=='draft',ing:r.ing.map(i=>i.slice()),steps:r.steps.map(s=>[s[0],s[1].map(m=>m.slice()),s[2]||''])};if(!form.ing.length)form.ing.push(['','','','']);view={tab:'add'};render()}
  else if(t.id==='addIng'){form.ing.push(['','','','']);render(1)}
  else if(d.di){form.ing.splice(+d.di,1);if(!form.ing.length)form.ing.push(['','','','']);render(1)}
  else if(t.id==='addStep'){form.steps.push(['',[],'']);render(1)}
@@ -288,7 +333,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 });
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  const add=f=>{const u=URL.createObjectURL(f);files.set(u,f);return u};
- if(d.cvup&&t.files[0]){form.cover=add(t.files[0]);form.cx=form.cy=50;render(1);return}
+ if(d.cvup&&t.files[0]){form.cover=add(t.files[0]);form.coverOrig=form.cover;render(1);openCrop();return}
  if(d.ingup&&t.files[0]){form.ing[+d.ingup][3]=add(t.files[0]);render(1);return}
  if(d.upi){for(const f of t.files)form.steps[+d.upi][1].push([add(f),0]);render(1)}});
 
