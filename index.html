@@ -105,7 +105,7 @@ const sample={recipes:[
  {id:3,name:'さば味噌煮',color:'#8a6a4a',cover:'pot',pub:false,time:30,alg:'さば・大豆',drink:'燗酒、ビール',serv:1,date:'2026-11-20',memo:'さばは煮すぎると固くなるので、12分を守ってください。',
   ing:[['さば切り身','1切',195],['味噌','大さじ1',8],['しょうが','1/4かけ',8],['砂糖・酒・みりん','各大さじ1/2',10]],
   steps:[['しょうがと調味料を煮立てる',[]],['さばを入れ、落としぶたで12分煮る',[['pot',1]],'さばは皮を上にして入れると、皮がはがれにくくなります'],['味噌を溶き入れて煮詰める',[['pot',0]]]],cm:[]},
- {id:4,by:'さとみ',name:'豚こまと白菜のうま塩煮',color:'#d9c27a',cover:'pot',pub:true,time:15,alg:'豚肉',drink:'レモンサワー',serv:1,date:'2026-12-03',memo:'Mifoさんの味噌煮を見て、煮物に挑戦しました。',
+ {id:4,by:'さとみ',name:'豚こまと白菜のうま塩煮',color:'#d9c27a',cover:'pot',pub:true,time:15,alg:'豚肉',drink:'レモンサワー',serv:1,date:'2026-12-03',memo:'白菜がたくさんある日の、わが家の定番です。',
   ing:[['豚こま肉','80g',90],['白菜','150g',45],['鶏がらスープの素','小さじ1',8],['ごま油','少々',3]],
   steps:[['白菜はざく切り、豚肉はひと口大に',[['board',0]],''],['鍋に材料と水150mlを入れ、ふたをして10分煮る',[['pot',1]],'白菜の芯から先に入れると、火の通りがそろいます'],['ごま油をたらして完成',[],'']],cm:[[5,'やさしい味で夜食にぴったり','Mifo','eat']]},
  {id:5,by:'けん',name:'厚揚げのカリカリ焼き',color:'#c78a3a',cover:'pan',pub:true,time:10,alg:'大豆・小麦',drink:'ビール',serv:1,date:'2026-12-04',memo:'おつまみに。',
@@ -172,7 +172,7 @@ function render(keep){$('#who').innerHTML=`<small>試作：ログイン中</smal
  if(view.sub==='detail'&&r){t=view.tab==='pub'?'Mifoのレシピ':view.tab==='all'?'みんなのレシピ':'レシピ';h=detail(r,view.tab!=='list')}
  else if(view.tab==='list'){t='わたしのレシピ';const mine=S.recipes.filter(x=>(x.by||'')===me),pq=me?[]:S.recipes.filter(x=>x.by&&x.wait);
   h=(pq.length?`<h4 style="margin-top:0">確認待ちの投稿（${pq.length}件）</h4>`+cards(pq,false)+'<h4>自分のレシピ</h4>':'')+`<p class="mut" style="margin-top:0">${esc(me||'Mifo')}が投稿・記録したレシピです。${me?'公開前のものも見られます。':'非公開のレシピもここに出ます。'}</p>`+cards(mine,false)}
- else if(view.tab==='all'){t='みんなのレシピ';h='<p class="mut" style="margin-top:0">Mifoのレシピを参考に、みんなが作って投稿したレシピです。</p>'+cards(S.recipes.filter(x=>x.by&&x.pub),true)}
+ else if(view.tab==='all'){t='みんなのレシピ';h='<p class="mut" style="margin-top:0">みんなが投稿した、自慢のレシピです。</p>'+cards(S.recipes.filter(x=>x.by&&x.pub),true)}
  else if(view.tab==='add'){t=form.id?'レシピを編集':me?'レシピを投稿':'レシピを記録';h=edit()}
  else{t='Mifoのレシピ';h=`<p class="mut" style="margin-top:0">Mifoが作った料理のレシピ集。誰でも見られて、感想を送れます。</p>`+cards(S.recipes.filter(x=>x.pub&&!x.by),true)}
  $('#ttl').textContent=t;const y=m.scrollTop;m.innerHTML=h;m.scrollTop=keep?y:0;nav()}
