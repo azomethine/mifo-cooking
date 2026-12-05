@@ -60,15 +60,15 @@ drop policy if exists "read published or own" on public.recipes;
 create policy "read published or own" on public.recipes for select
   using (status = 'published' or owner = auth.uid() or public.is_admin());
 
--- 管理者以外は「確認待ち」でしか投稿できず、Mifoのレシピ扱いにもできない
+-- 管理者以外は「記録用」か「確認待ち」でしか保存できず、Mifoのレシピ扱いにもできない
 drop policy if exists "insert own" on public.recipes;
 create policy "insert own" on public.recipes for insert to authenticated
-  with check (owner = auth.uid() and (public.is_admin() or (status = 'pending' and not is_official)));
+  with check (owner = auth.uid() and (public.is_admin() or (status in ('draft','pending') and not is_official)));
 
 drop policy if exists "update own or admin" on public.recipes;
 create policy "update own or admin" on public.recipes for update to authenticated
   using (owner = auth.uid() or public.is_admin())
-  with check (public.is_admin() or (owner = auth.uid() and status = 'pending' and not is_official));
+  with check (public.is_admin() or (owner = auth.uid() and status in ('draft','pending') and not is_official));
 
 drop policy if exists "delete own or admin" on public.recipes;
 create policy "delete own or admin" on public.recipes for delete to authenticated

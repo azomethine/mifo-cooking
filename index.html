@@ -153,17 +153,17 @@ const tabs=[['pub','Mifoのレシピ'],['all','みんなのレシピ'],['add','�
 function nav(){$('#nav').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}" class="${view.tab===k?'on':''}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${l}</button>`).join('')}
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2400)}
 const coverOf=r=>{const u=safeUrl(r.cover)||(r.steps.flatMap(s=>s[1]).find(m=>!m[1])||[])[0];return u?`<img class="cv" src="${esc(u)}" alt="" loading="lazy">`:`<div class="cv">${ph('plate',r.color)}</div>`};
-const pill=r=>r.wait?'<span class="pill" style="background:var(--saf);color:#1f1a17">確認待ち</span>':r.pub?'<span class="pill pub">公開中</span>':`<span class="pill prv">${r.status==='rejected'?'見送り':'非公開'}</span>`;
-function cards(rs,pubView,empty){return rs.length?rs.map(r=>`<div class="card" data-open="${r.id}">${coverOf(r)}<div class="tx"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1">${esc(r.name)}</h3>${pubView?'':pill(r)}</div><div class="mut">${r.by?'by '+esc(r.by)+'・':''}${r.time?esc(r.time)+'分・':''}1人前・${r.steps.length}手順${r.cm.length?`・★${avg(r).toFixed(1)}（${r.cm.length}件）`:''}</div></div></div>`).join(''):`<p class="mut">${loaded?empty:'読み込み中…'}</p>`}
+const pill=r=>r.wait?'<span class="pill" style="background:var(--saf);color:#1f1a17">確認待ち</span>':r.pub?'<span class="pill pub">公開中</span>':`<span class="pill prv">${r.status==='rejected'?'見送り':'記録用'}</span>`;
+function cards(rs,pubView,empty){return rs.length?rs.map(r=>`<div class="card" data-open="${r.id}">${coverOf(r)}<div class="tx"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1">${esc(r.name)}</h3>${pubView?'':pill(r)}</div><div class="mut">${r.by?'by '+esc(r.by)+'・':''}${r.time?esc(r.time)+'分・':''}1人前・${r.steps.length}手順${r.cm.length?`・★${avg(r).toFixed(1)}（${r.cm.length}件）`:''}</div>${!pubView&&(mine(r)||isAdmin())?`<button class="btn ghost sm" data-edit="${r.id}" style="margin-top:8px">✏️ 編集する</button>`:''}</div></div>`).join(''):`<p class="mut">${loaded?empty:'読み込み中…'}</p>`}
 let g={star:0,kind:'eat'};
 function ctrl(r){
  if(!mine(r)&&isAdmin()&&r.wait)return`<div class="rv"><b>${esc(r.by)}さんの投稿です。公開しますか？</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ok="${r.id}" style="flex:1">公開する</button><button class="btn ghost" data-ng="${r.id}" style="flex:1">見送る</button></div></div>`;
  const del=(mine(r)||isAdmin())?`<button class="btn ghost" data-del="${r.id}" style="width:100%;margin-top:8px;color:var(--red)">削除する</button>`:'';
  if(!mine(r))return del;
  const ed=`<button class="btn ghost" data-edit="${r.id}" style="width:100%;margin-top:10px">編集する</button>`;
- if(!r.official)return`<div class="sw"><div><b>状態</b><div class="mut">${r.wait?'Mifoの確認待ちです':r.pub?'「みんなのレシピ」に公開中':'今回は公開を見送られました'}</div></div>${pill(r)}</div>`+ed+del;
- return`<div class="sw"><div><b>みんなに公開する</b><div class="mut">「Mifoのレシピ」に表示されます</div></div><button data-pubt="${r.id}" class="${r.pub?'on':''}" aria-label="公開の切り替え"></button></div>`+ed+del}
-function detail(r){const showCost=mine(r)||isAdmin();return`<div class="hero">${coverOf(r)}</div><h3 style="font-size:24px;line-height:1.2;margin:14px 0 4px">${esc(r.name)}</h3><div class="mut">${r.official?'Mifoのレシピ':'投稿：'+esc(r.by)}・${esc(r.date)}</div>${r.memo?`<div class="say"><div class="who">${esc((r.official?'M':r.by).slice(0,1))}</div><div><b>作り手のひとこと</b><span class="mut">（${esc(r.official?'Mifo':r.by)}）</span><div>${esc(r.memo)}</div></div></div>`:''}
+ if(!r.official)return`<div class="sw"><div><b>状態</b><div class="mut">${r.wait?'Mifoの確認待ちです':r.pub?'「みんなのレシピ」に公開中':r.status==='draft'?'記録用（自分だけ）':'今回は公開を見送られました'}</div></div>${pill(r)}</div>${r.status==='draft'||r.status==='rejected'?`<button class="btn" data-req="${r.id}" style="width:100%;margin-top:10px">🌏 公開を申し込む</button>`:`<button class="btn ghost" data-unreq="${r.id}" style="width:100%;margin-top:10px">📒 記録用に戻す</button>`}`+ed+del;
+ return`<div class="sw"><div><b>🌏 公開する</b><div class="mut">オフにすると記録用（自分だけ）になります</div></div><button data-pubt="${r.id}" class="${r.pub?'on':''}" aria-label="公開の切り替え"></button></div>`+ed+del}
+function detail(r){const showCost=mine(r)||isAdmin();return`<div class="hero">${coverOf(r)}</div><h3 style="font-size:24px;line-height:1.2;margin:14px 0 4px">${esc(r.name)}</h3><div style="display:flex;align-items:center;gap:8px"><div class="mut" style="flex:1">${r.official?'Mifoのレシピ':'投稿：'+esc(r.by)}・${esc(r.date)}</div>${mine(r)||isAdmin()?`<button class="btn ghost sm" data-edit="${r.id}">✏️ 編集</button>`:''}</div>${r.memo?`<div class="say"><div class="who">${esc((r.official?'M':r.by).slice(0,1))}</div><div><b>作り手のひとこと</b><span class="mut">（${esc(r.official?'Mifo':r.by)}）</span><div>${esc(r.memo)}</div></div></div>`:''}
  <div class="tags"><span>⏱ ${esc(r.time||'–')}分</span><span>1人前</span><span>アレルギー：${esc(r.alg||'なし')}</span>${r.drink?`<span>🍶 合うお酒：${esc(r.drink)}</span>`:''}${showCost&&cost(r)?`<span>1人前の原価 ${yen(cost(r))}</span>`:''}</div>
  <h4 class="hs">材料（1人前）<button class="spk" data-spall="ing-${r.id}" aria-label="材料をまとめて読み上げ">${SPK}まとめて読む</button></h4><table><tbody>${r.ing.map((i,k)=>`<tr class="ingr" data-ingp="${r.id}-${k}" tabindex="0"><td><span class="th">${ingThumb(i)}</span>${esc(i[0])}</td><td class="n">${esc(i[1])}</td></tr>`).join('')}</tbody></table><div class="mut">材料をタップすると、写真が出て読み上げます</div>
  <h4 class="hs">作り方<button class="spk" data-spall="st-${r.id}" aria-label="作り方をまとめて読み上げ">${SPK}まとめて読む</button></h4><div class="mut" style="margin:-4px 0 10px">手順の文字をタップすると読み上げます</div>${r.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div><div class="st"><div style="flex:1" class="spt" data-sp="${r.id}-${i}" role="button" tabindex="0">${esc(s[0])}<span class="spi">${SPK}</span></div>${s[2]?`<button class="tipb" data-tip="${r.id}-${i}" aria-label="ワンポイントアドバイスを見る">${TIP}<span>ワンポイント</span></button>`:''}</div>${s[1].length?`<div class="media">${s[1].map(m=>media(m)).join('')}</div>`:''}</div></div>`).join('')}
@@ -182,9 +182,11 @@ function authBox(msg){return`<div class="card" style="cursor:default;padding:16p
  <button class="btn ghost sm" id="swAuth" style="width:100%;margin-top:8px">${authMode==='login'?'はじめての方は「新しく登録」':'登録済みの方は「ログイン」'}</button></div>`}
 
 /* ===== 投稿フォーム ===== */
-const blank=()=>({id:null,name:'',memo:'',time:'',alg:'',drink:'',ing:[['','','','']],steps:[['',[],'']],pub:false});
+const blank=()=>({id:null,name:'',memo:'',time:'',alg:'',drink:'',ing:[['','','','']],steps:[['',[],'']],pub:true});
+const modeNote=off=>form.pub?(off?'保存すると「Mifoのレシピ」にすぐ公開されます。':'Mifoが確認したあと「みんなのレシピ」に公開されます。直したときも、もう一度確認されます。'):'自分の「わたしの」にだけ残ります。あとから公開用に切り替えられます。';
 let form=blank(),saving=false;
-function edit(){return`<div class="mut">投稿者：<b>${esc(isAdmin()?'Mifo':prof?prof.display_name:'')}</b></div><label for="fn">料理名</label><input id="fn" maxlength="100" value="${esc(form.name)}" placeholder="例：豚の生姜焼き">
+function edit(){const off=form.id?form.official:isAdmin(),adminOther=isAdmin()&&form.id&&!form.official;return`<div class="mut">投稿者：<b>${esc(off?'Mifo':form.id&&isAdmin()?form.author||'':prof?prof.display_name:'')}</b></div>
+ ${adminOther?'':`<div class="seg" style="margin:10px 0 2px"><button data-mode="rec" class="${form.pub?'':'on'}">📒 記録用</button><button data-mode="pub" class="${form.pub?'on':''}">🌏 公開用</button></div><div class="mut" id="modeNote">${modeNote(off)}</div>`}<label for="fn">料理名</label><input id="fn" maxlength="100" value="${esc(form.name)}" placeholder="例：豚の生姜焼き">
  <label for="fm">作り手のひとこと</label><textarea id="fm" rows="2" placeholder="例：寒い日に作りたくなる一品。しょうがは多めがおすすめ！">${esc(form.memo)}</textarea>
  <label for="ft">調理時間（分）</label><input id="ft" type="number" inputmode="numeric" value="${esc(form.time)}">
  <label for="fa">アレルギー（特定原材料など）</label><input id="fa" value="${esc(form.alg)}" placeholder="例：小麦・卵・乳">
@@ -195,7 +197,6 @@ function edit(){return`<div class="mut">投稿者：<b>${esc(isAdmin()?'Mifo':pr
   ${s[1].length?`<div class="media">${s[1].map((m,mi)=>media(m,true,k,mi)).join('')}</div>`:''}
   <label class="up">📷 写真<input type="file" accept="image/*" multiple data-upi="${k}"></label><button class="up" data-vl="${k}">🎬 動画（Google Driveのリンク）</button></div>`).join('')}
  <button class="btn ghost sm" id="addStep">＋ 手順を追加</button>
- ${isAdmin()?`<div class="sw"><div><b>みんなに公開する</b><div class="mut">あとから変えられます</div></div><button id="fpub" class="${form.pub?'on':''}" aria-label="公開の切り替え"></button></div>`:'<p class="mut">Mifoが確認したあと「みんなのレシピ」に公開されます。</p>'}
  <button class="btn" id="saveR" style="width:100%;margin-top:14px" ${saving?'disabled':''}>${saving?'保存中…':isAdmin()?'保存する':'投稿する'}</button>`}
 
 function render(keep){stopSpeak();$('#who').innerHTML=user?`<small>ログイン中</small>👤 ${esc(isAdmin()?'Mifo':prof?prof.display_name:'')}`:'<small>&nbsp;</small>ログイン';$('#pop').hidden=true;
@@ -226,12 +227,12 @@ async function saveRecipe(){
   const steps=[];for(const s of form.steps.filter(s=>s[0].trim()||s[1].length||s[2].trim())){const md=[];for(const m of s[1])md.push(m[1]?{type:'video',url:m[0]}:{type:'image',url:await upload(m[0])});steps.push({text:s[0].trim(),tip:s[2].trim(),media:md.filter(x=>x.url)})}
   const cover=(steps.flatMap(s=>s.media).find(m=>m.type==='image')||{}).url||'';
   const row={name:form.name.trim(),memo:form.memo.trim(),time_min:form.time===''?null:Math.max(0,Math.min(1440,+form.time||0)),allergens:form.alg.trim(),drinks:(form.drink||'').trim(),cover_url:cover,
-   ingredients:ing.map(({price,...x})=>x),steps,is_official:isAdmin(),status:isAdmin()?(form.pub?'published':'draft'):'pending'};
+   ingredients:ing.map(({price,...x})=>x),steps,...(()=>{const off=form.id?form.official:isAdmin();let st;if(off)st=form.pub?'published':'draft';else if(isAdmin()&&form.id&&!mine({owner:form.owner}))st=form.status;else st=form.pub?'pending':'draft';return{is_official:off,status:st}})()};
   let id=form.id;
   if(id){const{error}=await sb.from('recipes').update(row).eq('id',id);if(error)throw error}
   else{const{data,error}=await sb.from('recipes').insert(row).select('id').single();if(error)throw error;id=data.id}
   const{error:ce}=await sb.from('recipe_costs').upsert({recipe_id:id,prices:ing.map(x=>x.price)});if(ce)console.warn(ce);
-  saving=false;form=blank();toast(isAdmin()?'保存しました':'投稿しました。Mifoの確認後に公開されます');view={tab:'list',sub:'detail',id};await loadAll()}
+  saving=false;const was=form.id;form=blank();toast(isAdmin()?'保存しました':was?'直しました。Mifoの確認後にまた公開されます':'投稿しました。Mifoの確認後に公開されます');view={tab:'list',sub:'detail',id};await loadAll()}
  catch(err){console.error(err);saving=false;toast('保存できませんでした：'+(err.message||'通信エラー'));render(1)}}
 
 document.addEventListener('click',async e=>{if(e.target.id==='pop'||e.target.closest('[data-closep]')){$('#pop').hidden=true;return}
@@ -256,11 +257,12 @@ document.addEventListener('click',async e=>{if(e.target.id==='pop'||e.target.clo
   toast('ようこそ！')}
  else if(t.id==='logout'){await sb.auth.signOut();toast('ログアウトしました')}
  else if(d.ok||d.ng){const{error}=await sb.from('recipes').update({status:d.ok?'published':'rejected'}).eq('id',+(d.ok||d.ng));if(error){toast('変更できませんでした');return}toast(d.ok?'公開しました':'見送りました');await loadAll()}
+ else if(d.req||d.unreq){const{error}=await sb.from('recipes').update({status:d.req?'pending':'draft'}).eq('id',+(d.req||d.unreq));if(error){toast('変更できませんでした');return}toast(d.req?'公開を申し込みました。Mifoの確認をお待ちください':'記録用に戻しました');await loadAll()}
  else if(d.pubt){const r=R(d.pubt);const{error}=await sb.from('recipes').update({status:r.pub?'draft':'published'}).eq('id',r.id);if(error){toast('変更できませんでした');return}toast(r.pub?'非公開にしました':'公開しました');await loadAll()}
  else if(d.del){if(!confirm('このレシピを削除します。よろしいですか？'))return;const{error}=await sb.from('recipes').delete().eq('id',+d.del);if(error){toast('削除できませんでした');return}toast('削除しました');view={tab:view.tab};await loadAll()}
  else if(d.kind){g.kind=d.kind;document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('on',b.dataset.kind===g.kind))}
  else if(d.star){g.star=+d.star;document.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('on',+b.dataset.star<=g.star))}
- else if(d.edit){const r=R(d.edit);form={id:r.id,name:r.name,memo:r.memo,time:r.time,alg:r.alg,drink:r.drink,pub:r.pub,ing:r.ing.map(i=>i.slice()),steps:r.steps.map(s=>[s[0],s[1].map(m=>m.slice()),s[2]||''])};if(!form.ing.length)form.ing.push(['','','','']);view={tab:'add'};render()}
+ else if(d.edit){const r=R(d.edit);form={id:r.id,owner:r.owner,official:r.official,status:r.status,author:r.author,name:r.name,memo:r.memo,time:r.time,alg:r.alg,drink:r.drink,pub:r.official?r.pub:r.status!=='draft',ing:r.ing.map(i=>i.slice()),steps:r.steps.map(s=>[s[0],s[1].map(m=>m.slice()),s[2]||''])};if(!form.ing.length)form.ing.push(['','','','']);view={tab:'add'};render()}
  else if(t.id==='addIng'){form.ing.push(['','','','']);render(1)}
  else if(d.di){form.ing.splice(+d.di,1);if(!form.ing.length)form.ing.push(['','','','']);render(1)}
  else if(t.id==='addStep'){form.steps.push(['',[],'']);render(1)}
@@ -268,7 +270,7 @@ document.addEventListener('click',async e=>{if(e.target.id==='pop'||e.target.clo
  else if(d.rm){const[a,b]=d.rm.split('-').map(Number);form.steps[a][1].splice(b,1);render(1)}
  else if(d.vl){const P=$('#pop');P.innerHTML=`<div class="bx" role="dialog" aria-label="動画のリンク"><div class="in"><b>Google Driveの動画のリンク</b><p class="mut" style="margin:6px 0">Driveで動画の「共有」→「リンクをコピー」したものを貼ってください。共有は「リンクを知っている全員」にしておきます。</p><input id="vlu" type="url" placeholder="https://drive.google.com/file/d/…"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-vladd="${d.vl}" style="flex:1">追加</button><button class="btn ghost" data-closep style="flex:1">やめる</button></div></div></div>`;P.hidden=false;setTimeout(()=>$('#vlu').focus(),50)}
  else if(d.vladd){const u=$('#vlu').value.trim();if(!driveId(u)){toast('Google Driveの動画のリンクを貼ってください');return}form.steps[+d.vladd][1].push([u,1]);render(1)}
- else if(t.id==='fpub'){form.pub=!form.pub;t.classList.toggle('on',form.pub)}
+ else if(d.mode){form.pub=d.mode==='pub';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===d.mode));const n=$('#modeNote');if(n)n.textContent=modeNote(form.id?form.official:isAdmin())}
  else if(t.id==='saveR'){if(!saving)saveRecipe()}
  else if(t.id==='send'){if(!g.star){toast('星をえらんでください');return}t.disabled=true;
   const{error}=await sb.from('comments').insert({recipe_id:+d.r,kind:g.kind==='cook'?'cooked':'ate',stars:g.star,body:$('#gc').value.trim().slice(0,1000),name:$('#gn').value.trim().slice(0,40)});
