@@ -92,20 +92,20 @@ const scenes={board:(c)=>`<rect width="160" height="120" fill="#d9b48a"/><rect x
  pot:(c)=>`<rect width="160" height="120" fill="#3a2f2a"/><ellipse cx="80" cy="64" rx="50" ry="34" fill="#555"/><ellipse cx="80" cy="60" rx="44" ry="28" fill="${c}"/><ellipse cx="66" cy="54" rx="14" ry="6" fill="#fff4"/>`};
 const ph=(k,c,vid)=>`<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${vid?'動画':'写真'}（サンプル）">${scenes[k](c)}${vid?'<circle cx="80" cy="60" r="18" fill="#000a"/><path d="M74 50l16 10-16 10z" fill="#fff"/>':''}</svg>`;
 const sample={recipes:[
- {id:1,name:'鶏むね肉の柚子こしょう焼き',color:'#e9a23b',cover:'plate',pub:true,time:25,alg:'小麦・大豆',drink:'ハイボール、辛口の日本酒',serv:2,date:'2026-11-28',memo:'鶏むね肉でもしっとり仕上がる、ご飯に合う一品。',
-  ing:[['鶏むね肉','300g',199],['柚子こしょう','小さじ1',30],['しょうゆ','大さじ1',8],['大葉','6枚',59]],
+ {id:1,name:'鶏むね肉の柚子こしょう焼き',color:'#e9a23b',cover:'plate',pub:true,time:25,alg:'小麦・大豆',drink:'ハイボール、辛口の日本酒',serv:1,date:'2026-11-28',memo:'鶏むね肉でもしっとり仕上がる、ご飯に合う一品。',
+  ing:[['鶏むね肉','150g',100],['柚子こしょう','小さじ1/2',15],['しょうゆ','大さじ1/2',4],['大葉','3枚',29]],
   steps:[['鶏肉をそぎ切りにして、柚子こしょうとしょうゆに15分漬ける',[['board',0]],'繊維を断つように斜めに切ると、むね肉でもやわらかくなります'],['中火で両面を焼き、ふたをして3分蒸し焼きにする',[['pan',1],['pan',0]],'焼く前に片栗粉を薄くまぶすと、肉汁が逃げずしっとり'],['刻んだ大葉をのせて完成',[['plate',0]],'']],
   cm:[[5,'ピリッとしてご飯が進む','ゆか','eat'],[4,'作ってみました。漬ける時間を30分にしたら味がしっかり入った','','cook'],[5,'柚子の香りが好き','けん','eat']]},
- {id:2,name:'きのこの和風クリームパスタ',color:'#c98d5a',cover:'plate',pub:true,time:20,alg:'小麦・乳・豚肉',drink:'白ワイン（シャルドネ）',serv:2,date:'2026-12-01',memo:'白だしで和風に。きのこは好きなものでOK。',
-  ing:[['パスタ','200g',79],['しめじ・まいたけ','200g',256],['生クリーム','100ml',149],['ベーコン','60g',124],['白だし','大さじ1',20]],
+ {id:2,name:'きのこの和風クリームパスタ',color:'#c98d5a',cover:'plate',pub:true,time:20,alg:'小麦・乳・豚肉',drink:'白ワイン（シャルドネ）',serv:1,date:'2026-12-01',memo:'白だしで和風に。きのこは好きなものでOK。',
+  ing:[['パスタ','100g',40],['しめじ・まいたけ','100g',128],['生クリーム','50ml',75],['ベーコン','30g',62],['白だし','大さじ1/2',10]],
   steps:[['パスタを表示時間より1分短く茹でる',[['pot',1]],'茹で汁をお玉1杯とっておくと、ソースの濃さを調整できます'],['ベーコンときのこを炒める',[['pan',0]]],['生クリームと白だしで煮詰め、パスタと和える',[['pan',1]],'生クリームは沸騰させすぎると分離するので弱火で']],cm:[[4,'白だしがいい感じ','ゆか','eat'],[4,'生クリームを牛乳にしても軽くておいしかった','さとみ','cook']]},
- {id:3,name:'さば味噌煮',color:'#8a6a4a',cover:'pot',pub:false,time:30,alg:'さば・大豆',drink:'燗酒、ビール',serv:4,date:'2026-11-20',memo:'',
-  ing:[['さば切り身','4切',780],['味噌','大さじ4',32],['しょうが','1かけ',30],['砂糖・酒・みりん','各大さじ2',40]],
+ {id:3,name:'さば味噌煮',color:'#8a6a4a',cover:'pot',pub:false,time:30,alg:'さば・大豆',drink:'燗酒、ビール',serv:1,date:'2026-11-20',memo:'',
+  ing:[['さば切り身','1切',195],['味噌','大さじ1',8],['しょうが','1/4かけ',8],['砂糖・酒・みりん','各大さじ1/2',10]],
   steps:[['しょうがと調味料を煮立てる',[]],['さばを入れ、落としぶたで12分煮る',[['pot',1]],'さばは皮を上にして入れると、皮がはがれにくくなります'],['味噌を溶き入れて煮詰める',[['pot',0]]]],cm:[]}]};
-let S;try{S=JSON.parse(localStorage.getItem('mifo6'))||sample}catch(e){S=sample}
+let S;try{S=JSON.parse(localStorage.getItem('mifo7'))||sample}catch(e){S=sample}
 S.recipes.forEach(r=>r.ing.forEach(i=>{if(typeof i[3]==='string'&&i[3].startsWith('blob:'))i[3]=''}));
 S.recipes.forEach(r=>r.steps.forEach(s=>s[1]=s[1].filter(m=>typeof m[0]!=='string'||!m[0].startsWith('blob:'))));
-const save=()=>{try{localStorage.setItem('mifo6',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mifo7',JSON.stringify(S))}catch(e){}};
 const cost=r=>r.ing.reduce((a,i)=>a+(+i[2]||0),0)/(r.serv||1);
 const avg=r=>r.cm.length?r.cm.reduce((a,c)=>a+c[0],0)/r.cm.length:0;
 /* m = [kind or blobURL, isVideo] */
@@ -122,24 +122,24 @@ const tabs=[['list','わたしのレシピ'],['add','記録する'],['pub','公�
 function nav(){$('#nav').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}" class="${view.tab===k?'on':''}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${l}</button>`).join('')}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 const coverOf=r=>{const f=r.steps.flatMap(s=>s[1]).find(m=>m[0].startsWith('blob:')&&!m[1]);return f?`<img class="cv" src="${f[0]}" alt="">`:`<div class="cv">${ph(r.cover||'plate',r.color)}</div>`};
-function cards(rs,pubView){return rs.length?rs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div class="card" data-open="${r.id}">${coverOf(r)}<div class="tx"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1">${esc(r.name)}</h3>${pubView?'':`<span class="pill ${r.pub?'pub':'prv'}">${r.pub?'公開中':'非公開'}</span>`}</div><div class="mut">${r.time?esc(r.time)+'分・':''}${r.serv}人分・${r.steps.length}手順${r.cm.length?`・★${avg(r).toFixed(1)}（${r.cm.length}件）`:''}</div></div></div>`).join(''):`<p class="mut">${pubView?'公開中のレシピはまだありません。':'まだレシピがありません。「記録する」から始めましょう。'}</p>`}
+function cards(rs,pubView){return rs.length?rs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div class="card" data-open="${r.id}">${coverOf(r)}<div class="tx"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1">${esc(r.name)}</h3>${pubView?'':`<span class="pill ${r.pub?'pub':'prv'}">${r.pub?'公開中':'非公開'}</span>`}</div><div class="mut">${r.time?esc(r.time)+'分・':''}1人前・${r.steps.length}手順${r.cm.length?`・★${avg(r).toFixed(1)}（${r.cm.length}件）`:''}</div></div></div>`).join(''):`<p class="mut">${pubView?'公開中のレシピはまだありません。':'まだレシピがありません。「記録する」から始めましょう。'}</p>`}
 let g={star:0,kind:'eat'};
 function detail(r,pubView){return`<div class="hero">${coverOf(r)}</div><h3 style="font-size:24px;line-height:1.2;margin:14px 0 4px">${esc(r.name)}</h3>${r.memo?`<p style="margin:4px 0">${esc(r.memo)}</p>`:''}
- <div class="tags"><span>⏱ ${esc(r.time||'–')}分</span><span>${r.serv}人分</span><span>アレルギー：${esc(r.alg||'なし')}</span>${r.drink?`<span>🍶 合うお酒：${esc(r.drink)}</span>`:''}${pubView?'':`<span>1人前の原価 ${yen(cost(r))}</span>`}</div>
- <h4>材料（${r.serv}人分）</h4><table><tbody>${r.ing.map((i,k)=>`<tr class="ingr" data-ingp="${r.id}-${k}" tabindex="0"><td><span class="th">${ingThumb(i)}</span>${esc(i[0])}</td><td class="n">${esc(i[1])}</td></tr>`).join('')}</tbody></table><div class="mut">材料をタップすると写真が見られます</div>
+ <div class="tags"><span>⏱ ${esc(r.time||'–')}分</span><span>1人前</span><span>アレルギー：${esc(r.alg||'なし')}</span>${r.drink?`<span>🍶 合うお酒：${esc(r.drink)}</span>`:''}${pubView?'':`<span>1人前の原価 ${yen(cost(r))}</span>`}</div>
+ <h4>材料（1人前）</h4><table><tbody>${r.ing.map((i,k)=>`<tr class="ingr" data-ingp="${r.id}-${k}" tabindex="0"><td><span class="th">${ingThumb(i)}</span>${esc(i[0])}</td><td class="n">${esc(i[1])}</td></tr>`).join('')}</tbody></table><div class="mut">材料をタップすると写真が見られます</div>
  <h4>作り方</h4>${r.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div><div class="st"><div style="flex:1">${esc(s[0])}</div>${s[2]?`<button class="tipb" data-tip="${r.id}-${i}" aria-label="ワンポイントアドバイスを見る">${TIP}<span>ワンポイント</span></button>`:''}</div>${s[1].length?`<div class="media">${s[1].map(m=>media(m,r.color)).join('')}</div>`:''}</div></div>`).join('')}
  ${pubView?'':`<div class="sw"><div><b>みんなに公開する</b><div class="mut">公開ページに表示されます</div></div><button data-pubt="${r.id}" class="${r.pub?'on':''}" aria-label="公開の切り替え"></button></div><button class="btn ghost" data-edit="${r.id}" style="width:100%;margin-top:10px">編集する</button>`}
  <h4>作った人・食べた人の感想（${r.cm.length}件）</h4>${r.cm.map(c=>`<div class="cm"><span class="pill ${c[3]==='cook'?'pub':'prv'}" style="margin-right:6px">${c[3]==='cook'?'作った':'食べた'}</span><span style="color:var(--saf)">${'★'.repeat(c[0])}</span><span class="mut">${'★'.repeat(5-c[0])}</span><div>${esc(c[1]||'（コメントなし）')}</div><div class="mut">${esc(c[2]||'匿名')}</div></div>`).join('')||'<p class="mut">まだ感想がありません。</p>'}
  <div style="background:var(--soft);border-radius:16px;padding:12px;margin-top:12px"><b>感想を送る</b><div class="seg" style="margin:8px 0"><button data-kind="eat" class="${g.kind==='eat'?'on':''}">食べた</button><button data-kind="cook" class="${g.kind==='cook'?'on':''}">作ってみた</button></div><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${n<=g.star?'on':''}" aria-label="${n}つ星">★</button>`).join('')}</div>
  <label for="gc">ひとこと</label><textarea id="gc" rows="2" placeholder="味、作ってみて工夫したことなど"></textarea><label for="gn">お名前（任意）</label><input id="gn"><button class="btn" id="send" data-r="${r.id}" style="width:100%;margin-top:10px">送る</button></div>`}
-const blank=()=>({id:null,name:'',memo:'',time:'',alg:'',drink:'',serv:2,ing:[['','','']],steps:[['',[],'']],pub:false});
+const blank=()=>({id:null,name:'',memo:'',time:'',alg:'',drink:'',serv:1,ing:[['','','']],steps:[['',[],'']],pub:false});
 let form=blank();
 function edit(){return`<label for="fn">料理名</label><input id="fn" value="${esc(form.name)}" placeholder="例：豚の生姜焼き">
  <label for="fm">ひとことメモ</label><input id="fm" value="${esc(form.memo)}" placeholder="例：甘辛でご飯が進む">
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="fs">何人分</label><input id="fs" type="number" inputmode="numeric" value="${esc(form.serv)}"></div><div><label for="ft">調理時間（分）</label><input id="ft" type="number" inputmode="numeric" value="${esc(form.time)}"></div></div>
+ <div><div><label for="ft">調理時間（分）</label><input id="ft" type="number" inputmode="numeric" value="${esc(form.time)}"></div></div>
  <label for="fa">アレルギー（特定原材料など）</label><input id="fa" value="${esc(form.alg)}" placeholder="例：小麦・卵・乳">
  <label for="fd">合うお酒</label><input id="fd" value="${esc(form.drink||'')}" placeholder="例：ビール、辛口の日本酒、赤ワイン">
- <h4>材料（名前・分量・金額・写真）</h4>${form.ing.map((i,k)=>`<div class="row"><input data-i="${k}" data-f="0" value="${esc(i[0])}" placeholder="食材" aria-label="食材"><input data-i="${k}" data-f="1" value="${esc(i[1])}" placeholder="分量" aria-label="分量"><input data-i="${k}" data-f="2" inputmode="numeric" value="${esc(i[2])}" placeholder="円" aria-label="金額"><label class="iup" aria-label="食材の写真">${i[3]?`<img src="${i[3]}" alt="">`:'📷'}<input type="file" accept="image/*" data-ingup="${k}"></label><button class="del" data-di="${k}" aria-label="削除">×</button></div>`).join('')}
+ <h4>材料（1人前の分量・金額・写真）</h4>${form.ing.map((i,k)=>`<div class="row"><input data-i="${k}" data-f="0" value="${esc(i[0])}" placeholder="食材" aria-label="食材"><input data-i="${k}" data-f="1" value="${esc(i[1])}" placeholder="分量" aria-label="分量"><input data-i="${k}" data-f="2" inputmode="numeric" value="${esc(i[2])}" placeholder="円" aria-label="金額"><label class="iup" aria-label="食材の写真">${i[3]?`<img src="${i[3]}" alt="">`:'📷'}<input type="file" accept="image/*" data-ingup="${k}"></label><button class="del" data-di="${k}" aria-label="削除">×</button></div>`).join('')}
  <button class="btn ghost sm" id="addIng">＋ 材料を追加</button><div class="mut" style="margin-top:6px">1人前の原価：<b id="live">${yen(cost({ing:form.ing,serv:+form.serv||1}))}</b>（公開ページには出ません）</div>
  <h4>作り方（手順ごとに写真・動画を追加）</h4>${form.steps.map((s,k)=>`<div class="es"><div class="hd"><span class="num">${k+1}</span><span style="flex:1"></span><button class="del" data-ds="${k}" aria-label="手順を削除">×</button></div><textarea data-s="${k}" rows="2" placeholder="例：玉ねぎを薄切りにする">${esc(s[0])}</textarea><label class="tl" for="tp${k}">${TIP}ワンポイントアドバイス（任意）</label><input id="tp${k}" data-tp="${k}" value="${esc(s[2]||'')}" placeholder="例：繊維にそって切ると食感が残る">
   ${s[1].length?`<div class="media">${s[1].map((m,mi)=>media(m,'#e9a23b',true,k,mi)).join('')}</div>`:''}
@@ -173,7 +173,7 @@ document.addEventListener('click',e=>{if(e.target.id==='pop'||e.target.closest('
  else if(d.rm){const[a,b]=d.rm.split('-').map(Number);form.steps[a][1].splice(b,1);render(1)}
  else if(t.id==='fpub'){form.pub=!form.pub;t.classList.toggle('on',form.pub)}
  else if(t.id==='saveR'){if(!form.name.trim()){toast('料理名を入れてください');return}
-  const data={name:form.name.trim(),memo:form.memo.trim(),time:+form.time||0,alg:form.alg.trim(),drink:(form.drink||'').trim(),serv:+form.serv||1,pub:form.pub,ing:form.ing.filter(i=>i[0]),steps:form.steps.filter(s=>s[0]||s[1].length||s[2])};
+  const data={name:form.name.trim(),memo:form.memo.trim(),time:+form.time||0,alg:form.alg.trim(),drink:(form.drink||'').trim(),serv:1,pub:form.pub,ing:form.ing.filter(i=>i[0]),steps:form.steps.filter(s=>s[0]||s[1].length||s[2])};
   let id=form.id;if(id){Object.assign(S.recipes.find(x=>x.id===id),data)}else{id=Date.now();const cols=['#e2412a','#e9a23b','#7a9a3a','#c98d5a'];S.recipes.push({id,color:cols[id%4],cover:'plate',date:today(),cm:[],...data})}
   save();form=blank();toast('保存しました');view={tab:'list',sub:'detail',id};render()}
  else if(t.id==='send'){if(!g.star){toast('星をえらんでください');return}const r=S.recipes.find(x=>x.id===+d.r);r.cm.push([g.star,$('#gc').value.trim(),$('#gn').value.trim(),g.kind]);g={star:0,kind:'eat'};save();toast('感想を送りました。ありがとう！');render(1)}
