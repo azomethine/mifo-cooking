@@ -106,6 +106,7 @@ const scenes={board:(c)=>`<rect width="160" height="120" fill="#d9b48a"/><rect x
  plate:(c)=>`<rect width="160" height="120" fill="#efe6dc"/><ellipse cx="80" cy="66" rx="58" ry="38" fill="#0001"/><ellipse cx="80" cy="62" rx="56" ry="36" fill="#fff"/><ellipse cx="80" cy="60" rx="34" ry="20" fill="${c}"/><ellipse cx="70" cy="54" rx="10" ry="5" fill="#fff6"/><circle cx="92" cy="56" r="4" fill="#5c8a3a"/>`};
 const ph=(k,c)=>`<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[k](c)}</svg>`;
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 60% 55%)`};
+const APPV='12/5-5（写真の位置合わせ）';
 const safeUrl=u=>/^(https:|blob:)/.test(String(u))?String(u):'';
 const cvSplit=u=>{const m=String(u||'').match(/^(.*)#p=(\d{1,3}),(\d{1,3})$/);return m?[m[1],+m[2],+m[3]]:[String(u||''),50,50]};
 const cvPos=(x,y)=>`object-position:${Math.min(100,x)}% ${Math.min(100,y)}%`;
@@ -209,7 +210,7 @@ function render(keep){stopSpeak();$('#who').innerHTML=user?`<small>ログイン�
  else if(view.tab==='list'){t='わたしの';
   if(!user)h=authBox('自分のレシピを見たり、投稿したりするにはログインします。');
   else{const own=S.recipes.filter(mine),pq=isAdmin()?S.recipes.filter(x=>!x.official&&x.wait):[];
-   h=(pq.length?`<h4 style="margin-top:0">確認待ちの投稿（${pq.length}件）</h4>`+cards(pq,false,'')+'<h4>自分のレシピ</h4>':'')+`<p class="mut" style="margin-top:0">${esc(isAdmin()?'Mifo':prof?prof.display_name:'')}が投稿・記録したレシピです。</p>`+cards(own,false,'まだレシピがありません。「投稿する」から始めましょう。')+'<button class="btn ghost sm" id="logout" style="margin-top:16px">ログアウト</button>'}}
+   h=(pq.length?`<h4 style="margin-top:0">確認待ちの投稿（${pq.length}件）</h4>`+cards(pq,false,'')+'<h4>自分のレシピ</h4>':'')+`<p class="mut" style="margin-top:0">${esc(isAdmin()?'Mifo':prof?prof.display_name:'')}が投稿・記録したレシピです。</p>`+cards(own,false,'まだレシピがありません。「投稿する」から始めましょう。')+'<button class="btn ghost sm" id="logout" style="margin-top:16px">ログアウト</button>'+`<p class="mut" style="font-size:12px;margin-top:10px">アプリの版：${APPV}</p>`}}
  else if(view.tab==='all'){t='みんなのレシピ';h='<p class="mut" style="margin-top:0">みんなが投稿した、自慢のレシピです。</p>'+cards(S.recipes.filter(x=>!x.official&&x.pub),true,'公開中のレシピはまだありません。')}
  else if(view.tab==='add'){t=form.id?'レシピを編集':isAdmin()?'レシピを記録':'レシピを投稿';h=user?edit():authBox('レシピを投稿するにはログインします。')}
  else{t='Mifoのレシピ';h=`<p class="mut" style="margin-top:0">Mifoが作った料理のレシピ集。誰でも見られて、感想を送れます。</p>`+cards(S.recipes.filter(x=>x.official&&x.pub),true,'公開中のレシピはまだありません。')}
@@ -305,6 +306,6 @@ sb.auth.onAuthStateChange((ev,session)=>{const nu=session?session.user:null;cons
  if(changed)setTimeout(async()=>{await loadProfile();form=blank();await loadAll()},0)});
 render();
 (async()=>{const{data}=await sb.auth.getSession();user=data.session?data.session.user:null;await loadProfile();await loadAll()})();
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}}catch(e){}
 }
 </script></body></html>
