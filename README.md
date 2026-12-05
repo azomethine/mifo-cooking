@@ -14,11 +14,7 @@ Mifoが作った料理を、食材・作り方（文字）・手順ごとの写�
 ![画面](docs/screens/screens.png)
 
 ## iPhoneに入れる
-Cloudflare Workers で公開した URL（`https://mifo-cooking.<アカウント名>.workers.dev`）を iPhone の Safari で開き、共有ボタン →「ホーム画面に追加」。
-
-## 公開のしくみ
-`main` に変更が入ると GitHub Actions（`deploy-cloudflare`）がサイト用のファイルを Cloudflare Workers に送ります。
-リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が必要です（未設定ならスキップ）。
+GitHub Pages で公開した URL を iPhone の Safari で開き、共有ボタン →「ホーム画面に追加」。
 
 ## 予定
 1. ~~ホーム画面に追加できるPWA化（manifest・アイコン）~~ 済
