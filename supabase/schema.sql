@@ -145,3 +145,6 @@ create policy "edit own comments" on public.comments for update to authenticated
   using (user_id = auth.uid() or public.is_admin())
   with check (user_id = auth.uid() or public.is_admin());
 grant update (kind, stars, body, name) on public.comments to authenticated;
+
+-- ===== 追加：調理時間に幅 =====
+alter table public.recipes add column if not exists time_max integer check (time_max is null or (time_max >= 0 and time_max <= 1440));
