@@ -138,3 +138,10 @@ create policy "upload own photos" on storage.objects for insert to authenticated
 drop policy if exists "delete own photos" on storage.objects;
 create policy "delete own photos" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ===== 追加：感想を直せるようにする =====
+drop policy if exists "edit own comments" on public.comments;
+create policy "edit own comments" on public.comments for update to authenticated
+  using (user_id = auth.uid() or public.is_admin())
+  with check (user_id = auth.uid() or public.is_admin());
+grant update (kind, stars, body, name) on public.comments to authenticated;
