@@ -82,7 +82,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1
 .say{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:12px;margin:10px 0}.say b{font-size:13px;color:var(--red)}.who{flex:none;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900}
 .rv{background:light-dark(#fff7e0,#2e2614);border:1px solid #f2b63266;border-radius:14px;padding:12px 14px;margin-top:14px}
 .whob{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 10px;font-size:12px;min-height:36px;white-space:nowrap}.whob small{display:block;font-size:10px;color:var(--mut);line-height:1}
-.hs{display:flex;align-items:center;gap:8px}.spk{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:var(--soft);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px;min-height:36px}.spk-i{width:18px;height:18px;color:var(--red)}
+.hs{display:flex;align-items:center;gap:8px}.sv{display:flex;align-items:center;gap:10px;margin:-2px 0 8px;flex-wrap:wrap}.sv button{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:22px;font-weight:900}.sv button:disabled{opacity:.35}.sv b{font-size:18px;min-width:4em;text-align:center}.spk{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:var(--soft);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px;min-height:36px}.spk-i{width:18px;height:18px;color:var(--red)}
 .spt{cursor:pointer;border-radius:8px;padding:2px 4px;margin:-2px -4px}.spi{display:inline-block;vertical-align:-3px;margin-left:4px;opacity:.6}.spi .spk-i{width:16px;height:16px}
 .speaking{background:light-dark(#fff1c9,#3a3018)!important;box-shadow:0 0 0 2px var(--saf)}.spk.speaking{color:var(--ink)}
 .cm{border-left:3px solid var(--saf);padding:4px 0 4px 10px;margin:8px 0}
@@ -114,7 +114,7 @@ const scenes={board:(c)=>`<rect width="160" height="120" fill="#d9b48a"/><rect x
 const ph=(k,c)=>`<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[k](c)}</svg>`;
 const tmTxt=r=>r.time&&r.time2&&+r.time2>+r.time?`${r.time}〜${r.time2}`:r.time2&&!r.time?`〜${r.time2}`:String(r.time||'');
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 60% 55%)`};
-const APPV='12/7-3（調理時間に幅）';
+const APPV='12/10-1（何人前の計算）';
 const safeUrl=u=>/^(https:|blob:)/.test(String(u))?String(u):'';
 const cvSplit=u=>{const m=String(u||'').match(/^(.*)#p=(\d{1,3}),(\d{1,3})$/);return m?[m[1],+m[2],+m[3]]:[String(u||''),50,50]};
 const cvPos=(x,y)=>`object-position:${Math.min(100,x)}% ${Math.min(100,y)}%`;
@@ -180,6 +180,19 @@ const coverOf=r=>{const[c,px,py]=cvSplit(r.cover),u=safeUrl(c)||(r.steps.flatMap
 const pill=r=>r.wait?'<span class="pill" style="background:var(--saf);color:#1f1a17">確認待ち</span>':r.pub?'<span class="pill pub">公開中</span>':`<span class="pill prv">${r.status==='rejected'?'見送り':'記録用'}</span>`;
 function cards(rs,pubView,empty){return rs.length?rs.map(r=>`<div class="card" data-open="${r.id}">${coverOf(r)}<div class="tx"><div style="display:flex;gap:8px;align-items:center"><h3 style="flex:1">${esc(r.name)}</h3>${pubView?'':pill(r)}</div><div class="mut">${r.by?'by '+esc(r.by)+'・':''}${tmTxt(r)?esc(tmTxt(r))+'分・':''}1人前・${r.steps.length}手順${r.cm.length?`・★${avg(r).toFixed(1)}（${r.cm.length}件）`:''}</div>${!pubView&&(mine(r)||isAdmin())?`<button class="btn ghost sm" data-edit="${r.id}" style="margin-top:8px">✏️ 編集する</button>`:''}</div></div>`).join(''):`<p class="mut">${loaded?empty:'読み込み中…'}</p>`}
 let g={star:0,kind:'eat'};
+/* 何人前に合わせて分量を計算する */
+let serv=1;
+const FR=[[1/2,'1/2'],[1/3,'1/3'],[2/3,'2/3'],[1/4,'1/4'],[3/4,'3/4']];
+function fmtNum(v){v=Math.round(v*1000)/1000;const w=Math.floor(v),f=v-w;if(f<0.001)return String(w);
+ const fr=FR.find(([x])=>Math.abs(x-f)<0.01);if(fr)return w?`${w}と${fr[1]}`:fr[1];return String(Math.round(v*10)/10)}
+function scaleAmt(a,n){a=String(a||'');if(n===1||!a.trim())return a;
+ const z=a.replace(/[０-９．／]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+ const m=z.match(/(\d+)\s*と\s*(\d+)\/(\d+)|(\d+)\/(\d+)|\d+(?:\.\d+)?/);
+ if(m){const v=m[1]?(+m[1])+(+m[2])/(+m[3]):m[4]?(+m[4])/(+m[5]):parseFloat(m[0]);return z.slice(0,m.index)+fmtNum(v*n)+z.slice(m.index+m[0].length)}
+ if(/半分/.test(z))return n%2===0?z.replace('半分',`${n/2}個分`):z.replace('半分',`${fmtNum(n/2)}個分`);
+ if(/少々|適量|お好み|ひとつまみ|少し/.test(z))return z;
+ return `${z}×${n}`}
+const amt=i=>scaleAmt(i[1],serv);
 function ctrl(r){
  if(!mine(r)&&isAdmin()&&r.wait)return`<div class="rv"><b>${esc(r.by)}さんの投稿です。公開しますか？</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-ok="${r.id}" style="flex:1">公開する</button><button class="btn ghost" data-ng="${r.id}" style="flex:1">見送る</button></div></div>`;
  const del=(mine(r)||isAdmin())?`<button class="btn ghost" data-del="${r.id}" style="width:100%;margin-top:8px;color:var(--red)">削除する</button>`:'';
@@ -188,8 +201,8 @@ function ctrl(r){
  if(!r.official)return`<div class="sw"><div><b>状態</b><div class="mut">${r.wait?'Mifoの確認待ちです':r.pub?'「みんなのレシピ」に公開中':r.status==='draft'?'記録用（自分だけ）':'今回は公開を見送られました'}</div></div>${pill(r)}</div>${r.status==='draft'||r.status==='rejected'?`<button class="btn" data-req="${r.id}" style="width:100%;margin-top:10px">🌏 公開を申し込む</button>`:`<button class="btn ghost" data-unreq="${r.id}" style="width:100%;margin-top:10px">📒 記録用に戻す</button>`}`+ed+del;
  return`<div class="sw"><div><b>🌏 公開する</b><div class="mut">オフにすると記録用（自分だけ）になります</div></div><button data-pubt="${r.id}" class="${r.pub?'on':''}" aria-label="公開の切り替え"></button></div>`+ed+del}
 function detail(r){const canEd=(mine(r)||isAdmin())&&view.tab==='list',showCost=canEd,cmDel=isAdmin()&&view.tab!=='pub';return`<div class="hero">${coverOf(r)}${canEd&&!r.cover?`<button class="btn sm addcv" data-edit="${r.id}">📷 完成写真をのせる</button>`:''}</div><h3 style="font-size:24px;line-height:1.2;margin:14px 0 4px">${esc(r.name)}</h3><div style="display:flex;align-items:center;gap:8px"><div class="mut" style="flex:1">${r.official?'Mifoのレシピ':'投稿：'+esc(r.by)}・${esc(r.date)}</div>${canEd?`<button class="btn ghost sm" data-edit="${r.id}">✏️ 編集</button>`:''}</div>${r.memo?`<div class="say"><div class="who">${esc((r.official?'M':r.by).slice(0,1))}</div><div><b>作り手のひとこと</b><span class="mut">（${esc(r.official?'Mifo':r.by)}）</span><div>${esc(r.memo)}</div></div></div>`:''}
- <div class="tags"><span>⏱ ${esc(tmTxt(r)||'–')}分</span><span>1人前</span>${r.drink?`<span>🍶 合うお酒：${esc(r.drink)}</span>`:''}${showCost&&cost(r)?`<span>1人前の原価 ${yen(cost(r))}</span>`:''}</div>
- <h4 class="hs">材料（1人前）<button class="spk" data-spall="ing-${r.id}" aria-label="材料をまとめて読み上げ">${SPK}まとめて読む</button></h4><table><tbody>${r.ing.map((i,k)=>`<tr class="ingr" data-ingp="${r.id}-${k}" tabindex="0"><td><span class="th">${ingThumb(i)}</span>${esc(i[0])}</td><td class="n">${esc(i[1])}</td></tr>`).join('')}</tbody></table><div class="mut">材料をタップすると、写真が出て読み上げます</div>
+ <div class="tags"><span>⏱ ${esc(tmTxt(r)||'–')}分</span><span>${serv}人前</span>${r.drink?`<span>🍶 合うお酒：${esc(r.drink)}</span>`:''}${showCost&&cost(r)?`<span>1人前の原価 ${yen(cost(r))}</span>`:''}</div>
+ <h4 class="hs">材料（${serv}人前）<button class="spk" data-spall="ing-${r.id}" aria-label="材料をまとめて読み上げ">${SPK}まとめて読む</button></h4><div class="sv"><span>何人前？</span><button data-sv="-1" aria-label="1人前へらす" ${serv<=1?'disabled':''}>−</button><b>${serv}人前</b><button data-sv="1" aria-label="1人前ふやす" ${serv>=20?'disabled':''}>＋</button>${serv>1?'<span class="mut" style="font-size:12px">（1人前の分量×'+serv+'）</span>':''}</div><table><tbody>${r.ing.map((i,k)=>`<tr class="ingr" data-ingp="${r.id}-${k}" tabindex="0"><td><span class="th">${ingThumb(i)}</span>${esc(i[0])}</td><td class="n">${esc(amt(i))}</td></tr>`).join('')}</tbody></table><div class="mut">材料をタップすると、写真が出て読み上げます</div>
  <h4 class="hs">作り方<button class="spk" data-spall="st-${r.id}" aria-label="作り方をまとめて読み上げ">${SPK}まとめて読む</button></h4><div class="mut" style="margin:-4px 0 10px">手順の文字をタップすると読み上げます</div>${r.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div><div class="st"><div style="flex:1" class="spt" data-sp="${r.id}-${i}" role="button" tabindex="0">${esc(s[0])}<span class="spi">${SPK}</span></div>${s[2]?`<button class="tipb" data-tip="${r.id}-${i}" aria-label="ワンポイントアドバイスを見る">${TIP}<span>ワンポイント</span></button>`:''}</div>${s[1].length?`<div class="media">${s[1].map(m=>media(m)).join('')}</div>`:''}</div></div>`).join('')}
  ${canEd?ctrl(r):''}
  <h4>作った人・食べた人の感想（${r.cm.length}件）</h4>${r.cm.map(c=>ce&&ce.id===c[4]?cmForm():`<div class="cm"><span class="pill ${c[3]==='cook'?'pub':'prv'}" style="margin-right:6px">${c[3]==='cook'?'作った':'食べた'}</span><span style="color:var(--saf)">${'★'.repeat(c[0])}</span><span class="mut">${'★'.repeat(5-c[0])}</span><div>${esc(c[1]||'（コメントなし）')}</div><div style="display:flex;align-items:center"><div class="mut" style="flex:1">${esc(c[2]||'匿名')}</div>${c[4]&&((user&&c[5]===user.id)||cmDel)?`<button class="btn ghost sm" data-cedit="${c[4]}">✏️ 直す</button>`:''}${cmDel&&c[4]?`<button class="btn ghost sm" data-cdel="${c[4]}" style="color:var(--red);margin-left:6px">🗑 消す</button>`:''}</div></div>`).join('')||'<p class="mut">まだ感想がありません。</p>'}
@@ -308,11 +321,12 @@ document.addEventListener('click',async e=>{if(e.target.id==='pop'||e.target.clo
  const t=e.target.closest('button,[data-open],[data-ingp],[data-sp]');if(!t)return;const d=t.dataset;
  const R=id=>S.recipes.find(x=>x.id===+id);
  if(d.sp){const[a,b]=d.sp.split('-').map(Number);speak(`手順${b+1}。`+R(a).steps[b][0],t);return}
- if(d.spall){const[k,a]=d.spall.split('-'),r=R(a);speak(k==='ing'?'材料。'+r.ing.map(i=>i[0]+'、'+i[1]).join('。'):r.steps.map((s,j)=>`手順${j+1}。${s[0]}`).join('。'),t);return}
+ if(d.spall){const[k,a]=d.spall.split('-'),r=R(a);speak(k==='ing'?(serv>1?serv+'人前の材料。':'材料。')+r.ing.map(i=>i[0]+'、'+amt(i)).join('。'):r.steps.map((s,j)=>`手順${j+1}。${s[0]}`).join('。'),t);return}
  if(d.tip){const[a,b]=d.tip.split('-').map(Number),st=R(a).steps[b];const P=$('#pop');P.innerHTML=`<div class="bx" role="dialog" aria-label="ワンポイントアドバイス"><div class="tipx">${TIP}<div style="font-weight:900;color:light-dark(#9a6a00,#f2b632);margin-top:6px">ワンポイントアドバイス</div><div class="mut">手順${b+1}</div></div><div class="in"><p style="margin:0;font-size:17px">${esc(st[2])}</p><button class="btn ghost" data-closep style="width:100%;margin-top:14px">閉じる</button></div></div>`;P.hidden=false;return}
- if(d.ingp){const[a,b]=d.ingp.split('-').map(Number),i=R(a).ing[b];speak(i[0]+'、'+i[1],t);const P=$('#pop');P.innerHTML=`<div class="bx" role="dialog" aria-label="${esc(i[0])}">${ingPic(i)}<div class="in"><div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:20px;flex:1">${esc(i[0])}</b><span>${esc(i[1])}</span></div><button class="btn ghost" data-closep style="width:100%;margin-top:12px">閉じる</button></div></div>`;P.hidden=false;return}
+ if(d.ingp){const[a,b]=d.ingp.split('-').map(Number),i=R(a).ing[b];speak(i[0]+'、'+amt(i),t);const P=$('#pop');P.innerHTML=`<div class="bx" role="dialog" aria-label="${esc(i[0])}">${ingPic(i)}<div class="in"><div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:20px;flex:1">${esc(i[0])}</b><span>${esc(amt(i))}</span></div><button class="btn ghost" data-closep style="width:100%;margin-top:12px">閉じる</button></div></div>`;P.hidden=false;return}
+ if(d.sv){serv=Math.max(1,Math.min(20,serv+ +d.sv));render(1);return}
  if(d.tab){if(d.tab==='add'&&view.tab!=='add')form=blank();view={tab:d.tab};render()}
- else if(d.open){g={star:0,kind:'eat'};view={tab:view.tab,sub:'detail',id:+d.open};render();if(Date.now()-lastLoad>5000)loadAll(true)}
+ else if(d.open){g={star:0,kind:'eat'};serv=1;view={tab:view.tab,sub:'detail',id:+d.open};render();if(Date.now()-lastLoad>5000)loadAll(true)}
  else if(t.id==='back'){view={tab:view.tab};render()}
  else if(t.id==='who'){view={tab:'list'};render()}
  else if(t.id==='swAuth'){authMode=authMode==='login'?'signup':'login';render(1)}
