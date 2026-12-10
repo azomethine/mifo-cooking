@@ -148,3 +148,6 @@ grant update (kind, stars, body, name) on public.comments to authenticated;
 
 -- ===== 追加：調理時間に幅 =====
 alter table public.recipes add column if not exists time_max integer check (time_max is null or (time_max >= 0 and time_max <= 1440));
+
+-- ===== 追加：カテゴリー =====
+alter table public.recipes add column if not exists category text check (category is null or char_length(category) <= 20);
